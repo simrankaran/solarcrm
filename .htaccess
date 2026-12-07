@@ -1,0 +1,29 @@
+# SolarCRM - Apache rules. (On Nginx, add equivalent rules: see README "Going live".)
+Options -Indexes
+
+# Never serve private files directly.
+<FilesMatch "\.(sql|md|log|bak|ini|lock|scbk|sha256|sh|bat|dist)$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(config(\.local)?\.php|composer\.(json|lock))$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Let PHP see the API's "Authorization: Bearer ..." header (some setups strip it).
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+    # Application folders are not web pages.
+    RewriteRule ^(storage|includes|pages|views|uploads|vendor)(/|$) - [F,L]
+</IfModule>
+
+# Static files carry a version number in their URL, so browsers may cache them for a long time.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|svg|png|jpg|webp|woff2?)$">
+        Header set Cache-Control "public, max-age=2592000, immutable"
+    </FilesMatch>
+</IfModule>
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/css application/javascript text/javascript image/svg+xml application/json
+</IfModule>

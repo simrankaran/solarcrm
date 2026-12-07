@@ -1,0 +1,19 @@
+# Server-specific settings and private data (keys, encrypted files, backups)
+config.local.php
+storage/
+uploads/
+*.log
+
+# Dependencies: run "composer install" after cloning
+vendor/
+
+# Old version-1 files no longer used by the app
+views/
+setup.php
+schema.sql
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
